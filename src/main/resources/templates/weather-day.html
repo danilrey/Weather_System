@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title th:text="'Weather for ' + ${date} + ' — ' + ${location}">Weather</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <style>
+        :root{--muted:#6c757d}
+        body{background:#f8fafc;color:#212529}
+        .hero{padding:1.25rem;border-radius:.5rem;margin-bottom:1rem;background:linear-gradient(90deg,#eef7ff,#fff)}
+        .small-muted{color:var(--muted)}
+        .forecast-table thead th{position:sticky;top:0;background:#fff}
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-light bg-white shadow-sm mb-3">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">WeatherApp</a>
+        <small class="text-muted">Day view</small>
+    </div>
+</nav>
+
+<main class="container mb-5">
+    <div class="hero container shadow-sm">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="h5 mb-0" th:text="${location} ?: 'Location'">Location</h2>
+                <div class="small-muted mt-1" th:text="${date}">2025-11-01</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-2">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Hourly forecast</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm forecast-table align-middle">
+                            <thead class="table-light">
+                            <tr>
+                                <th scope="col"></th>
+                                <th th:each="h : ${hour}" th:text="${h != null ? #strings.substringAfter(h,'T') : '-'}">00:00</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <th scope="row">Temperature (℃)</th>
+                                <td th:each="h, iterStat : ${hour}" th:text="${tempHour[iterStat.index]} ?: '-'">-</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Humidity (%)</th>
+                                <td th:each="h, iterStat : ${hour}" th:text="${humidityHour[iterStat.index]} ?: '-'">-</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Wind (km/h)</th>
+                                <td th:each="h, iterStat : ${hour}" th:text="${windSpeedHour[iterStat.index]} ?: '-'">-</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="card shadow-sm position-sticky" style="top:1rem">
+                <div class="card-body">
+                    <div class="d-grid gap-2 mb-3">
+                        <a href="/" class="btn btn-outline-secondary btn-sm">Back to main</a>
+                        <a th:if="${prevDay != null}" th:href="@{/weather-day(date=${prevDay}, location=${location})}" class="btn btn-sm btn-light">Previous day</a>
+                        <a th:if="${nextDay != null}" th:href="@{/weather-day(date=${nextDay}, location=${location})}" class="btn btn-sm btn-light">Next day</a>
+                    </div>
+
+                    <div>
+                        <div class="small-muted">Location</div>
+                        <div class="fw-semibold" th:text="${location} ?: '-'">Location</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title th:text="'Weather for ' + ${#strings.substringBefore(currentDate,'T')}">Weather for day</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <style>
+        :root { --accent: #0d6efd; --muted: #6c757d; }
+        body { background: #f8fafc; color: #212529; }
+        .hero {
+            background: linear-gradient(90deg,#eef7ff 0%, #ffffff 100%);
+            padding: 1.25rem;
+            border-radius: .5rem;
+            margin-bottom: 1rem;
+        }
+        .weather-card {
+            background: linear-gradient(180deg,#ffffff 0%, #fbfdff 100%);
+            border: 0;
+            border-radius: .6rem;
+        }
+        .weather-icon {
+            width: 96px;
+            height: 96px;
+            object-fit: contain;
+            filter: drop-shadow(0 6px 12px rgba(13,110,253,0.08));
+        }
+        .summary-temp { font-size: 3rem; line-height: 1; }
+        .small-muted { color: var(--muted); }
+        .forecast-table thead th { position: sticky; top: 0; background: #fff; z-index: 1; }
+        .forecast-table th:first-child, .forecast-table td:first-child { text-align: left; font-weight: 600; background: transparent; }
+        .forecast-table td { white-space: nowrap; min-width: 68px; }
+        .side-panel { top: 1rem; }
+        .nav-links a { text-decoration: none; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-light bg-white shadow-sm mb-3">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">WeatherApp</a>
+        <small class="text-muted">Detailed day view</small>
+    </div>
+</nav>
+
+<main class="container mb-5">
+    <div class="hero container shadow-sm">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="h5 mb-0" th:text="${location} ?: 'Location'">Location</h2>
+                <div class="small-muted mt-1" th:text="${#strings.substringBefore(currentDate,'T')} + ' ' + ${#strings.substringAfter(currentDate,'T')}">2025-11-01</div>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <div class="text-muted">Current</div>
+                <div class="summary-temp fw-bold" th:text="${temp}">-</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-2">
+        <div class="col-lg-8">
+            <div class="card weather-card shadow-sm mb-3">
+                <div class="card-body d-flex gap-3 align-items-center">
+
+                    <div class="flex-grow-1">
+                        <h3 class="h5 mb-0" th:text="${location} ?: 'Location'">Location</h3>
+                        <div class="small-muted" th:text="${#strings.substringBefore(currentDate,'T')}">Date</div>
+
+                        <div class="d-flex align-items-baseline gap-3 mt-2">
+                            <div class="display-6 fw-bold mb-0" th:text="${temp}">20°C</div>
+                        </div>
+
+                        <div class="mt-3 d-flex gap-3">
+                            <div>
+                                <div class="small-muted">Wind</div>
+                                <div class="fw-semibold" th:text="${windSpeed}">3 m/s</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Hourly forecast</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm forecast-table align-middle">
+                            <thead class="table-light">
+                            <tr>
+                                <th scope="col"> </th>
+                                <th th:each="h, iterStat : ${hour}"
+                                    th:text="${h != null ? #strings.substringAfter(h,'T') : '-'}">00:00</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <th scope="row">Temperature (℃)</th>
+                                <td th:each="h, iterStat : ${hour}" th:text="${tempHour[iterStat.index]} ?: '-'">-</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Humidity (%)</th>
+                                <td th:each="h, iterStat : ${hour}" th:text="${humidityHour[iterStat.index]} ?: '-'">-</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Wind (km/h)</th>
+                                <td th:each="h, iterStat : ${hour}" th:text="${windSpeedHour[iterStat.index]} ?: '-'">-</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="card shadow-sm side-panel position-sticky">
+                <div class="card-body">
+                    <div class="d-grid gap-2 mb-3">
+                        <a href="/" class="btn btn-outline-secondary btn-sm" role="button">Back to main</a>
+
+                        <a th:if="${prevDay != null}"
+                           th:href="@{/weather-day(date=${prevDay}, location=${location})}"
+                           class="btn btn-sm btn-light"
+                           role="button"
+                           aria-label="Previous day">
+                            Previous day
+                        </a>
+
+                        <a th:if="${nextDay != null}"
+                           th:href="@{/weather-day(date=${nextDay}, location=${location})}"
+                           class="btn btn-sm btn-light"
+                           role="button"
+                           aria-label="Next day">
+                            Next day
+                        </a>
+                    </div>
+                    <hr/>
+                    <div>
+                        <div class="small-muted">Location</div>
+                        <div class="fw-semibold" th:text="${location} ?: '-'">Location</div>
+                    </div>
+
+                </div>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<footer class="py-3 text-center small text-muted">
+    <div class="container">WeatherApp</div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+</body>
+</html>
